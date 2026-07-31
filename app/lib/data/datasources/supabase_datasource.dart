@@ -1,3 +1,4 @@
+import 'dart:typed_data';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/constants/app_constants.dart';
 import '../../core/errors/app_exception.dart';
@@ -86,7 +87,7 @@ class SupabaseDatasource {
     }
   }
 
-  Future<String> uploadAvatar(List<int> bytes, String ext) async {
+  Future<String> uploadAvatar(Uint8List bytes, String ext) async {
     try {
       final path = '$_uid/avatar.$ext';
       await _client.storage.from('avatars').uploadBinary(
@@ -301,7 +302,7 @@ class SupabaseDatasource {
           .eq('elderly_id', elderlyId)
           .order('created_at', ascending: false)
           .limit(AppConstants.chatHistoryLimit);
-      return (data as List).map(_chatMsgFromMap).reversed.toList();
+      return (data as List).map(_chatMsgFromMap).toList().reversed.toList();
     } catch (e) { return []; }
   }
 

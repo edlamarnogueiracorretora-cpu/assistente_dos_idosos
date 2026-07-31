@@ -205,26 +205,19 @@ class ChatMessage extends Equatable {
   final DateTime createdAt;
   final bool isOffline;
 
-  const ChatMessage({
+  ChatMessage({
     this.id,
     required this.elderlyId,
     required this.role,
     required this.content,
     DateTime? createdAt,
     this.isOffline = false,
-  }) : createdAt = createdAt ?? const _Now();
+  }) : createdAt = createdAt ?? DateTime.now();
 
   bool get isAI => role == 'assistant';
 
   @override
   List<Object?> get props => [id, role, content, createdAt];
-}
-
-// Helper para default DateTime
-class _Now implements DateTime {
-  const _Now();
-  @override
-  dynamic noSuchMethod(Invocation i) => DateTime.now().noSuchMethod(i);
 }
 
 // ── Daily Summary ────────────────────────────────────────────────

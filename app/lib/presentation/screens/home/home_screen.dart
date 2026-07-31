@@ -115,9 +115,9 @@ class _DailySummaryCard extends StatelessWidget {
           ]),
           const SizedBox(height: 12),
           Row(children: [
-            _Metric('${summary.medicationsTaken}/${summary.medicationsTotal}', 'Remédios', Icons.medication, AppColors.purple),
+            _Metric('${summary.medicationsTaken}/${summary.medicationsTotal}', 'Remédios', Icons.medication, AppColors.catMedicine),
             _Metric('${summary.routineDone}/${summary.routineTotal}', 'Rotina', Icons.checklist, AppColors.teal),
-            _Metric('${summary.waterCups}/${summary.waterGoal}', 'Copos', Icons.water_drop, AppColors.waterBlue),
+            _Metric('${summary.waterCups}/${summary.waterGoal}', 'Copos', Icons.water_drop, AppColors.catWater),
           ]),
         ],
       ),
