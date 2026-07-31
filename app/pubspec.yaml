@@ -1,0 +1,78 @@
+name: assistente_idosos
+description: Assistente Inteligente para Cuidados com Idosos
+publish_to: none
+version: 1.0.0+1
+
+environment:
+  sdk: ">=3.6.0 <4.0.0"
+  flutter: ">=3.44.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  flutter_localizations:
+    sdk: flutter
+
+  # ── Backend / Auth / DB ────────────────────────────────────
+  supabase_flutter: ^2.8.4
+
+  # ── Estado (Riverpod) ──────────────────────────────────────
+  flutter_riverpod: ^2.6.1
+  riverpod_annotation: ^2.6.1
+
+  # ── Navegação (GoRouter) ───────────────────────────────────
+  go_router: ^14.6.3
+
+  # ── Armazenamento local seguro ────────────────────────────
+  flutter_secure_storage: ^9.2.4
+  shared_preferences: ^2.5.3
+
+  # ── Notificações locais ───────────────────────────────────
+  flutter_local_notifications: ^21.0.0
+  flutter_timezone: ^5.1.0
+  timezone: ^0.11.0
+
+  # ── Formatação ────────────────────────────────────────────
+  intl: ^0.20.2
+
+  # ── Permissões ────────────────────────────────────────────
+  permission_handler: ^11.4.0
+
+  # ── Cache de imagens ──────────────────────────────────────
+  cached_network_image: ^3.4.1
+
+  # ── Logs ──────────────────────────────────────────────────
+  logger: ^2.5.0
+
+  # ── Utilitários ───────────────────────────────────────────
+  equatable: ^2.0.7
+  freezed_annotation: ^2.4.4
+  json_annotation: ^4.9.0
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+  build_runner: ^2.4.14
+  riverpod_generator: ^2.6.1
+  freezed: ^2.5.7
+  json_serializable: ^6.9.0
+  flutter_launcher_icons: ^0.14.3
+  mocktail: ^1.0.4
+
+flutter:
+  uses-material-design: true
+  generate: true
+
+  assets:
+    - assets/images/
+    - assets/icons/
+    - assets/l10n/
+
+flutter_launcher_icons:
+  android: true
+  ios: true
+  image_path: "assets/icons/app_icon.png"
+  min_sdk_android: 21
+  adaptive_icon_background: "#1B6CA8"
+  adaptive_icon_foreground: "assets/icons/app_icon.png"

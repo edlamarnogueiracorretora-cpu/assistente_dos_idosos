@@ -1,0 +1,173 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// ── Usuário ───────────────────────────────────────────────────────────────────
+model User {
+  id        String   @id @default(uuid())
+  name      String
+  email     String   @unique
+  password  String
+  phone     String?
+  role      Role     @default(FAMILY)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  // Relações
+  elderly      Elderly[]     // idosos que este usuário gerencia
+  elderlyLinks ElderlyUser[] // vínculos familiares/cuidadores
+}
+
+enum Role {
+  ELDERLY
+  FAMILY
+  CAREGIVER
+}
+
+// ── Idoso ─────────────────────────────────────────────────────────────────────
+model Elderly {
+  id        String   @id @default(uuid())
+  name      String
+  birthDate DateTime
+  photoUrl  String?
+  createdBy String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  owner        User          @relation(fields: [createdBy], references: [id])
+  linkedUsers  ElderlyUser[]
+  medications  Medication[]
+  routineItems RoutineItem[]
+  vaccines     Vaccine[]
+  appointments Appointment[]
+  emergencies  Emergency[]
+  chatMessages ChatMessage[]
+  waterLogs    WaterLog[]
+}
+
+// ── Vínculo idoso ↔ familiar/cuidador ─────────────────────────────────────────
+model ElderlyUser {
+  id            String  @id @default(uuid())
+  elderlyId     String
+  userId        String
+  canView       Boolean @default(true)
+  canEdit       Boolean @default(false)
+  receiveAlerts Boolean @default(true)
+
+  elderly Elderly @relation(fields: [elderlyId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([elderlyId, userId])
+}
+
+// ── Medicamento ───────────────────────────────────────────────────────────────
+model Medication {
+  id        String   @id @default(uuid())
+  elderlyId String
+  name      String
+  dose      String
+  frequency String
+  times     String[] // ex: ["08:00", "20:00"]
+  notes     String?
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  elderly       Elderly               @relation(fields: [elderlyId], references: [id], onDelete: Cascade)
+  confirmations MedicationConfirmation[]
+}
+
+model MedicationConfirmation {
+  id           String   @id @default(uuid())
+  medicationId String
+  status       String   // 'taken' | 'skipped' | 'snoozed'
+  confirmedAt  DateTime @default(now())
+
+  medication Medication @relation(fields: [medicationId], references: [id], onDelete: Cascade)
+}
+
+// ── Rotina ────────────────────────────────────────────────────────────────────
+model RoutineItem {
+  id        String   @id @default(uuid())
+  elderlyId String
+  title     String
+  subtitle  String?
+  time      String   // ex: "08:00"
+  category  String   // 'food' | 'medicine' | 'exercise' | 'sleep' | 'water'
+  active    Boolean  @default(true)
+  createdAt DateTime @default(now())
+
+  elderly       Elderly             @relation(fields: [elderlyId], references: [id], onDelete: Cascade)
+  confirmations RoutineConfirmation[]
+}
+
+model RoutineConfirmation {
+  id            String   @id @default(uuid())
+  routineItemId String
+  date          DateTime @default(now())
+
+  routineItem RoutineItem @relation(fields: [routineItemId], references: [id], onDelete: Cascade)
+}
+
+// ── Registro de água ──────────────────────────────────────────────────────────
+model WaterLog {
+  id        String   @id @default(uuid())
+  elderlyId String
+  cups      Int
+  date      DateTime @default(now())
+  goalCups  Int      @default(8)
+
+  elderly Elderly @relation(fields: [elderlyId], references: [id], onDelete: Cascade)
+}
+
+// ── Vacinas ───────────────────────────────────────────────────────────────────
+model Vaccine {
+  id        String    @id @default(uuid())
+  elderlyId String
+  name      String
+  appliedAt DateTime
+  nextDose  DateTime?
+  notes     String?
+  createdAt DateTime  @default(now())
+
+  elderly Elderly @relation(fields: [elderlyId], references: [id], onDelete: Cascade)
+}
+
+// ── Consultas ─────────────────────────────────────────────────────────────────
+model Appointment {
+  id          String   @id @default(uuid())
+  elderlyId   String
+  specialty   String
+  doctorName  String
+  location    String
+  dateTime    DateTime
+  notes       String?
+  createdAt   DateTime @default(now())
+
+  elderly Elderly @relation(fields: [elderlyId], references: [id], onDelete: Cascade)
+}
+
+// ── Emergências ───────────────────────────────────────────────────────────────
+model Emergency {
+  id         String   @id @default(uuid())
+  elderlyId  String
+  resolvedAt DateTime?
+  createdAt  DateTime @default(now())
+
+  elderly Elderly @relation(fields: [elderlyId], references: [id], onDelete: Cascade)
+}
+
+// ── Chat com IA ───────────────────────────────────────────────────────────────
+model ChatMessage {
+  id        String   @id @default(uuid())
+  elderlyId String
+  role      String   // 'user' | 'assistant'
+  content   String
+  createdAt DateTime @default(now())
+
+  elderly Elderly @relation(fields: [elderlyId], references: [id], onDelete: Cascade)
+}

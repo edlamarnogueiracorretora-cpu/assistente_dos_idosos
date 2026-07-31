@@ -1,0 +1,22 @@
+// android/build.gradle — nível de projeto
+// Flutter 3.16+: versões de AGP e Kotlin vivem em settings.gradle.
+// Este arquivo contém apenas repositórios e tarefas de nível raiz.
+
+allprojects {
+    repositories {
+        google()
+        mavenCentral()
+    }
+}
+
+rootProject.buildDir = "../build"
+subprojects {
+    project.buildDir = "${rootProject.buildDir}/${project.name}"
+}
+subprojects {
+    project.evaluationDependsOn(":app")
+}
+
+tasks.register("clean", Delete) {
+    delete rootProject.buildDir
+}

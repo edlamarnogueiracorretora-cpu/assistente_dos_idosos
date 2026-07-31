@@ -1,0 +1,55 @@
+# ══════════════════════════════════════════════════════════════
+# .gitignore — Assistente Idosos
+# ══════════════════════════════════════════════════════════════
+
+# ── Secrets / Environment ─────────────────────────────────────
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# ── Flutter / Dart ────────────────────────────────────────────
+app/.dart_tool/
+app/.flutter-plugins
+app/.flutter-plugins-dependencies
+app/.pub-cache/
+app/.pub/
+app/build/
+app/pubspec.lock
+app/android/local.properties
+app/android/app/debug/
+app/android/app/profile/
+app/android/app/release/
+app/ios/Pods/
+app/ios/.symlinks/
+app/ios/Flutter/Flutter.framework
+app/ios/Flutter/Flutter.podspec
+app/ios/Runner/GeneratedPluginRegistrant.*
+app/ios/Flutter/Generated.xcconfig
+app/coverage/
+
+# ── Chaves de assinatura — NUNCA commitar ─────────────────────
+app/android/upload-keystore.jks
+app/android/key.properties
+
+# ── Supabase ──────────────────────────────────────────────────
+.supabase/
+supabase/.temp/
+database/functions/*/node_modules/
+
+# ── IDEs ──────────────────────────────────────────────────────
+.idea/
+.vscode/settings.json
+.vscode/launch.json
+*.iml
+*.ipr
+*.iws
+
+# ── Sistema ───────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+*.log
+*.tmp
+
+# ── Docker ────────────────────────────────────────────────────
+docker-compose.override.yml
