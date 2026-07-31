@@ -248,7 +248,7 @@ class SupabaseDatasource {
     try {
       final data = await _client.from('vaccines').select()
           .eq('elderly_id', elderlyId).order('applied_at', ascending: false);
-      return (data as List).map(_vaccineFromMap).toList();
+      return (data as List).cast<Map<String,dynamic>>().map<Vaccine>(_vaccineFromMap).toList();
     } catch (e) { throw AppException.from(e); }
   }
 
@@ -270,7 +270,7 @@ class SupabaseDatasource {
     try {
       final data = await _client.from('appointments').select()
           .eq('elderly_id', elderlyId).order('date_time');
-      return (data as List).map(_appointmentFromMap).toList();
+      return (data as List).cast<Map<String,dynamic>>().map<Appointment>(_appointmentFromMap).toList();
     } catch (e) { throw AppException.from(e); }
   }
 
@@ -302,7 +302,8 @@ class SupabaseDatasource {
           .eq('elderly_id', elderlyId)
           .order('created_at', ascending: false)
           .limit(AppConstants.chatHistoryLimit);
-      return (data as List).map(_chatMsgFromMap).toList().reversed.toList();
+      final msgs = (data as List).cast<Map<String,dynamic>>().map<ChatMessage>(_chatMsgFromMap).toList();
+      return msgs.reversed.toList();
     } catch (e) { return []; }
   }
 

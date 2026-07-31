@@ -6,15 +6,23 @@ import '../core/constants/app_constants.dart';
 import '../core/utils/app_logger.dart';
 
 /// NotificationService
-/// Compatível com:
-///   flutter_local_notifications ^21.0.0
-///   flutter_timezone ^5.1.0
+///
+/// Compatível com flutter_local_notifications ^21.0.0 e flutter_timezone ^5.1.0
+///
+/// APIs verificadas para v21:
+///   initialize({required InitializationSettings settings})
+///   zonedSchedule(id, {required String? title, required String? body,
+///     required TZDateTime scheduledDate, required NotificationDetails notificationDetails,
+///     required AndroidScheduleMode androidScheduleMode, ...})
+///   show(int id, String? title, String? body, NotificationDetails? notificationDetails, {String? payload})
+///   cancel({required int id})
 class NotificationService {
   static final _plugin = FlutterLocalNotificationsPlugin();
 
   Future<void> init() async {
     tz.initializeTimeZones();
-    // flutter_timezone 5.x: TimezoneInfo.identifier (não .name)
+
+    // flutter_timezone 5.x: getLocalTimezone() → TimezoneInfo com .identifier
     final tzInfo = await FlutterTimezone.getLocalTimezone();
     tz.setLocalLocation(tz.getLocation(tzInfo.identifier));
     appLogger.d('[NOTIF] Timezone: ${tzInfo.identifier}');
@@ -26,7 +34,7 @@ class NotificationService {
       requestSoundPermission: true,
     );
 
-    // flutter_local_notifications v21: initialize usa parâmetro nomeado settings:
+    // v21: initialize usa parâmetro nomeado settings:
     await _plugin.initialize(
       settings: const InitializationSettings(android: android, iOS: ios),
     );
@@ -42,36 +50,48 @@ class NotificationService {
     await android?.createNotificationChannel(const AndroidNotificationChannel(
       'medications', 'Medicamentos',
       description: 'Lembretes de medicamentos diários',
-      importance: Importance.high, playSound: true, enableVibration: true,
+      importance: Importance.high,
+      playSound: true,
+      enableVibration: true,
     ));
     await android?.createNotificationChannel(const AndroidNotificationChannel(
-      'water', 'Hidratação', description: 'Lembretes de água',
+      'water', 'Hidratação',
+      description: 'Lembretes para beber água',
       importance: Importance.defaultImportance,
     ));
     await android?.createNotificationChannel(const AndroidNotificationChannel(
-      'routine', 'Rotina', description: 'Lembretes de rotina diária',
+      'routine', 'Rotina',
+      description: 'Lembretes de rotina diária',
       importance: Importance.defaultImportance,
     ));
     await android?.createNotificationChannel(const AndroidNotificationChannel(
-      'emergency', 'Emergência', description: 'Alertas SOS',
-      importance: Importance.max, playSound: true, enableVibration: true,
+      'emergency', 'Emergência',
+      description: 'Alertas de emergência SOS',
+      importance: Importance.max,
+      playSound: true,
+      enableVibration: true,
     ));
   }
 
   /// Agenda medicamento — repete diariamente no horário.
   Future<void> scheduleMedication({
-    required int id, required String name,
-    required String dose, required int hour, required int minute,
+    required int id,
+    required String name,
+    required String dose,
+    required int hour,
+    required int minute,
   }) async {
-    // v21: zonedSchedule usa parâmetros nomeados: id:, title:, body:, scheduledDate:, notificationDetails:
     await _plugin.zonedSchedule(
-      id: id,
+      id,
       title: 'Hora do medicamento 💊',
       body: '$name — $dose',
       scheduledDate: _next(hour, minute),
       notificationDetails: const NotificationDetails(
-        android: AndroidNotificationDetails('medications', 'Medicamentos',
-            importance: Importance.high, priority: Priority.high),
+        android: AndroidNotificationDetails(
+          'medications', 'Medicamentos',
+          importance: Importance.high,
+          priority: Priority.high,
+        ),
         iOS: DarwinNotificationDetails(),
       ),
       androidScheduleMode: AndroidScheduleMode.exactAllowWhileIdle,
@@ -80,13 +100,12 @@ class NotificationService {
     appLogger.d('[NOTIF] Medication scheduled: $name at $hour:$minute');
   }
 
-  /// Agenda lembretes de água ao longo do dia.
+  /// Agenda lembretes de hidratação ao longo do dia.
   Future<void> scheduleWaterReminders({
     required int goalCups,
     int startHour = AppConstants.waterStartHour,
     int endHour = AppConstants.waterEndHour,
   }) async {
-    // Cancela lembretes anteriores (IDs 3000–3049)
     for (int i = AppConstants.notifWaterBase; i < AppConstants.notifWaterBase + 50; i++) {
       await _plugin.cancel(id: i);
     }
@@ -94,7 +113,7 @@ class NotificationService {
     for (int i = 0; i < goalCups; i++) {
       final total = startHour * 60 + i * interval;
       await _plugin.zonedSchedule(
-        id: AppConstants.notifWaterBase + i,
+        AppConstants.notifWaterBase + i,
         title: 'Hora de beber água 💧',
         body: '${i + 1} de $goalCups copos. Continue assim!',
         scheduledDate: _next(total ~/ 60, total % 60),
@@ -108,13 +127,16 @@ class NotificationService {
     }
   }
 
-  /// Agenda lembrete de rotina.
+  /// Agenda lembrete de item de rotina.
   Future<void> scheduleRoutineItem({
-    required int id, required String title, required String body,
-    required int hour, required int minute,
+    required int id,
+    required String title,
+    required String body,
+    required int hour,
+    required int minute,
   }) async {
     await _plugin.zonedSchedule(
-      id: id,
+      id,
       title: title,
       body: body,
       scheduledDate: _next(hour, minute),
@@ -127,19 +149,25 @@ class NotificationService {
     );
   }
 
-  /// Notificação imediata (SOS, alertas).
+  /// Exibe notificação imediata.
+  /// v21: show(int id, String? title, String? body, NotificationDetails? notificationDetails, {String? payload})
+  /// — os 4 primeiros parâmetros são posicionais.
   Future<void> showImmediate({
-    required int id, required String title, required String body,
+    required int id,
+    required String title,
+    required String body,
     bool isEmergency = false,
   }) async {
-    // v21: show() usa parâmetros posicionais (id, title, body, details)
     await _plugin.show(
-      id, title, body,
+      id,
+      title,
+      body,
       NotificationDetails(
         android: AndroidNotificationDetails(
           isEmergency ? 'emergency' : 'routine',
           isEmergency ? 'Emergência' : 'Alertas',
-          importance: Importance.max, priority: Priority.max,
+          importance: Importance.max,
+          priority: Priority.max,
           fullScreenIntent: isEmergency,
         ),
         iOS: const DarwinNotificationDetails(),
@@ -147,8 +175,9 @@ class NotificationService {
     );
   }
 
-  // v21: cancel() usa parâmetro nomeado id:
+  /// v21: cancel usa parâmetro nomeado id:
   Future<void> cancel(int id) => _plugin.cancel(id: id);
+
   Future<void> cancelAll() => _plugin.cancelAll();
 
   static tz.TZDateTime _next(int h, int m) {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:flutter/material.dart' show ThemeMode;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../data/datasources/supabase_datasource.dart';
@@ -26,7 +26,7 @@ final profileProvider = FutureProvider<UserProfile?>((ref) async {
   return ref.read(datasourceProvider).getProfile();
 });
 
-// ── Elderly selecionado (state global) ─────────────────────────
+// ── Elderly ─────────────────────────────────────────────────────
 final selectedElderlyProvider = StateProvider<Elderly?>((ref) => null);
 
 final elderlyListProvider = FutureProvider<List<Elderly>>((ref) async {
@@ -34,40 +34,48 @@ final elderlyListProvider = FutureProvider<List<Elderly>>((ref) async {
 });
 
 // ── Medications ─────────────────────────────────────────────────
-final medicationsProvider = FutureProvider.family<List<Medication>, String>((ref, elderlyId) async {
+final medicationsProvider =
+    FutureProvider.family<List<Medication>, String>((ref, elderlyId) async {
   return ref.read(datasourceProvider).getMedications(elderlyId);
 });
 
 // ── Routine ─────────────────────────────────────────────────────
-final routineProvider = FutureProvider.family<List<RoutineItem>, String>((ref, elderlyId) async {
+final routineProvider =
+    FutureProvider.family<List<RoutineItem>, String>((ref, elderlyId) async {
   return ref.read(datasourceProvider).getRoutineToday(elderlyId);
 });
 
-final waterLogProvider = FutureProvider.family<WaterLog, String>((ref, elderlyId) async {
+final waterLogProvider =
+    FutureProvider.family<WaterLog, String>((ref, elderlyId) async {
   return ref.read(datasourceProvider).getWaterLog(elderlyId);
 });
 
 // ── Vaccines ────────────────────────────────────────────────────
-final vaccinesProvider = FutureProvider.family<List<Vaccine>, String>((ref, elderlyId) async {
+final vaccinesProvider =
+    FutureProvider.family<List<Vaccine>, String>((ref, elderlyId) async {
   return ref.read(datasourceProvider).getVaccines(elderlyId);
 });
 
 // ── Appointments ────────────────────────────────────────────────
-final appointmentsProvider = FutureProvider.family<List<Appointment>, String>((ref, elderlyId) async {
+final appointmentsProvider =
+    FutureProvider.family<List<Appointment>, String>((ref, elderlyId) async {
   return ref.read(datasourceProvider).getAppointments(elderlyId);
 });
 
 // ── Daily Summary ───────────────────────────────────────────────
-final dailySummaryProvider = FutureProvider.family<DailySummary, String>((ref, elderlyId) async {
+final dailySummaryProvider =
+    FutureProvider.family<DailySummary, String>((ref, elderlyId) async {
   return ref.read(datasourceProvider).getDailySummary(elderlyId);
 });
 
 // ── Chat ────────────────────────────────────────────────────────
-final chatHistoryProvider = FutureProvider.family<List<ChatMessage>, String>((ref, elderlyId) async {
+final chatHistoryProvider =
+    FutureProvider.family<List<ChatMessage>, String>((ref, elderlyId) async {
   return ref.read(datasourceProvider).getChatHistory(elderlyId);
 });
 
 // ── Theme mode ──────────────────────────────────────────────────
+// ThemeMode importado de 'package:flutter/material.dart'
 final themeModeProvider = StateProvider<ThemeMode>((ref) => ThemeMode.system);
 
 // ── Notification service ────────────────────────────────────────

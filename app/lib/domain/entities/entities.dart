@@ -1,11 +1,11 @@
 import 'package:equatable/equatable.dart';
 
-// ── User / Profile ─────────────────────────────────────────────
+// ── UserProfile ────────────────────────────────────────────────
 class UserProfile extends Equatable {
   final String id;
   final String name;
   final String? phone;
-  final String role; // 'elderly' | 'family' | 'caregiver'
+  final String role;
   final String? photoUrl;
 
   const UserProfile({
@@ -48,10 +48,10 @@ class Elderly extends Equatable {
 
   int get age {
     final now = DateTime.now();
-    int age = now.year - birthDate.year;
+    int a = now.year - birthDate.year;
     if (now.month < birthDate.month ||
-        (now.month == birthDate.month && now.day < birthDate.day)) age--;
-    return age;
+        (now.month == birthDate.month && now.day < birthDate.day)) a--;
+    return a;
   }
 
   @override
@@ -68,8 +68,8 @@ class Medication extends Equatable {
   final List<String> times;
   final String? notes;
   final bool active;
-  final bool confirmed;       // confirmado hoje
-  final String? todayStatus;  // 'taken' | 'skipped' | 'snoozed'
+  final bool confirmed;
+  final String? todayStatus;
 
   const Medication({
     required this.id,
@@ -88,14 +88,14 @@ class Medication extends Equatable {
   List<Object?> get props => [id, name, confirmed, todayStatus];
 }
 
-// ── Routine Item ────────────────────────────────────────────────
+// ── RoutineItem ────────────────────────────────────────────────
 class RoutineItem extends Equatable {
   final String id;
   final String elderlyId;
   final String title;
   final String? subtitle;
-  final String time; // HH:mm
-  final String category; // 'food' | 'medicine' | 'exercise' | 'sleep' | 'water' | 'activity'
+  final String time;
+  final String category;
   final int sortOrder;
   final bool done;
 
@@ -111,15 +111,21 @@ class RoutineItem extends Equatable {
   });
 
   RoutineItem copyWith({bool? done}) => RoutineItem(
-        id: id, elderlyId: elderlyId, title: title, subtitle: subtitle,
-        time: time, category: category, sortOrder: sortOrder, done: done ?? this.done,
+        id: id,
+        elderlyId: elderlyId,
+        title: title,
+        subtitle: subtitle,
+        time: time,
+        category: category,
+        sortOrder: sortOrder,
+        done: done ?? this.done,
       );
 
   @override
   List<Object?> get props => [id, done];
 }
 
-// ── Water Log ───────────────────────────────────────────────────
+// ── WaterLog ───────────────────────────────────────────────────
 class WaterLog extends Equatable {
   final String elderlyId;
   final int cups;
@@ -143,7 +149,7 @@ class WaterLog extends Equatable {
   List<Object?> get props => [elderlyId, cups, goalCups, date];
 }
 
-// ── Vaccine ─────────────────────────────────────────────────────
+// ── Vaccine ────────────────────────────────────────────────────
 class Vaccine extends Equatable {
   final String id;
   final String elderlyId;
@@ -165,7 +171,7 @@ class Vaccine extends Equatable {
   List<Object?> get props => [id, name, appliedAt];
 }
 
-// ── Appointment ─────────────────────────────────────────────────
+// ── Appointment ────────────────────────────────────────────────
 class Appointment extends Equatable {
   final String id;
   final String elderlyId;
@@ -174,7 +180,7 @@ class Appointment extends Equatable {
   final String location;
   final DateTime dateTime;
   final String? notes;
-  final String status; // 'scheduled' | 'completed' | 'cancelled'
+  final String status;
 
   const Appointment({
     required this.id,
@@ -189,18 +195,21 @@ class Appointment extends Equatable {
 
   bool get isToday {
     final now = DateTime.now();
-    return dateTime.year == now.year && dateTime.month == now.month && dateTime.day == now.day;
+    return dateTime.year == now.year &&
+        dateTime.month == now.month &&
+        dateTime.day == now.day;
   }
 
   @override
   List<Object?> get props => [id, specialty, dateTime, status];
 }
 
-// ── Chat Message ────────────────────────────────────────────────
+// ── ChatMessage ────────────────────────────────────────────────
+// NOTA: construtor NÃO é const pois createdAt usa DateTime.now()
 class ChatMessage extends Equatable {
   final String? id;
   final String elderlyId;
-  final String role; // 'user' | 'assistant'
+  final String role;
   final String content;
   final DateTime createdAt;
   final bool isOffline;
@@ -220,7 +229,7 @@ class ChatMessage extends Equatable {
   List<Object?> get props => [id, role, content, createdAt];
 }
 
-// ── Daily Summary ────────────────────────────────────────────────
+// ── DailySummary ───────────────────────────────────────────────
 class DailySummary extends Equatable {
   final int medicationsTotal;
   final int medicationsTaken;
@@ -248,5 +257,11 @@ class DailySummary extends Equatable {
       routineTotal > 0 ? routineDone / routineTotal : 0;
 
   @override
-  List<Object?> get props => [medicationsTotal, medicationsTaken, routineTotal, routineDone, waterCups];
+  List<Object?> get props => [
+        medicationsTotal,
+        medicationsTaken,
+        routineTotal,
+        routineDone,
+        waterCups,
+      ];
 }
