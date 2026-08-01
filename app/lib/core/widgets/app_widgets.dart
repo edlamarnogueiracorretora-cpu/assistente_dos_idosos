@@ -1,3 +1,4 @@
+import 'package:go_router/go_router.dart';
 import 'package:flutter/material.dart';
 import '../theme/app_colors.dart';
 
@@ -191,7 +192,7 @@ class BlueHeader extends StatelessWidget {
         children: [
           if (showBack)
             GestureDetector(
-              onTap: () => Navigator.of(context).pop(),
+              onTap: () => context.pop(),
               child: const Padding(
                 padding: EdgeInsets.only(bottom: 10),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
